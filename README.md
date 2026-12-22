@@ -17,6 +17,14 @@ Los archivos vacíos no se tienen en cuenta. Con `--minimo` se ignoran también 
 python3 duplicados.py ~/Descargas --minimo 1000000
 ```
 
+## extensiones.py
+
+Cuenta los archivos de una carpeta por extensión, también en subcarpetas.
+
+```bash
+python3 extensiones.py ~/Descargas
+```
+
 ## Pruebas
 
 ```bash

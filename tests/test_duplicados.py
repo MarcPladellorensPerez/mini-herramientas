@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from duplicados import buscar_duplicados
+from duplicados import buscar_duplicados, espacio_recuperable, legible
 
 
 class PruebasDuplicados(unittest.TestCase):
@@ -41,6 +41,17 @@ class PruebasDuplicados(unittest.TestCase):
         self.crear("a.txt", "hola")
         self.crear(".git/b.txt", "hola")
         self.assertEqual(buscar_duplicados(self.carpeta), [])
+
+    def test_espacio_recuperable(self):
+        for nombre in "abc":
+            self.crear(nombre, "hola")
+        grupos = buscar_duplicados(self.carpeta)
+        self.assertEqual(espacio_recuperable(grupos), 8)
+
+    def test_legible(self):
+        casos = {0: "0 B", 999: "999 B", 1500: "1.5 kB", 2 * 10**15: "2000.0 TB"}
+        for octetos, texto in casos.items():
+            self.assertEqual(legible(octetos), texto)
 
 
 if __name__ == "__main__":
