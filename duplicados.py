@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Busca archivos con contenido idéntico dentro de una carpeta. No borra nada."""
+
+import argparse
+import hashlib
+import os
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+
+def huella(ruta):
+    """Devuelve el SHA-256 del contenido de un archivo."""
+    with open(ruta, "rb") as archivo:
+        return hashlib.file_digest(archivo, "sha256").hexdigest()
+
+
+def avisar(error):
+    print(f"Aviso: no se pudo leer {error.filename}", file=sys.stderr)
+
+
+def buscar_duplicados(carpeta):
+    """Devuelve listas de rutas con el mismo contenido, ignorando enlaces."""
+    por_tamano = defaultdict(list)
+    for raiz, _, nombres in os.walk(carpeta, onerror=avisar):
+        for nombre in nombres:
+            ruta = Path(raiz, nombre)
+            try:
+                if ruta.is_file() and not ruta.is_symlink():
+                    por_tamano[ruta.stat().st_size].append(ruta)
+            except OSError as error:
+                avisar(error)
+
+    grupos = []
+    for rutas in por_tamano.values():
+        # Solo se lee el contenido de los archivos que coinciden en tamaño.
+        if len(rutas) < 2:
+            continue
+        por_huella = defaultdict(list)
+        for ruta in rutas:
+            try:
+                por_huella[huella(ruta)].append(ruta)
+            except OSError as error:
+                avisar(error)
+        grupos += [sorted(g) for g in por_huella.values() if len(g) > 1]
+    return sorted(grupos)
+
+
+def main(argumentos=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("carpeta", type=Path, help="carpeta que se revisa")
+    opciones = parser.parse_args(argumentos)
+    if not opciones.carpeta.is_dir():
+        parser.error(f"no es una carpeta: {opciones.carpeta}")
+
+    grupos = buscar_duplicados(opciones.carpeta)
+    if not grupos:
+        print("No hay duplicados.")
+    for numero, grupo in enumerate(grupos, 1):
+        print(f"Grupo {numero}:")
+        for ruta in grupo:
+            print(f"  {ruta}")
+
+
+if __name__ == "__main__":
+    main()
