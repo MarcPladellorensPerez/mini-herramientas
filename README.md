@@ -11,6 +11,14 @@ Ignora los enlaces simbólicos y las subcarpetas ocultas, como `.git`.
 python3 duplicados.py ~/Descargas
 ```
 
+## extensiones.py
+
+Cuenta los archivos de una carpeta por extensión, también en subcarpetas.
+
+```bash
+python3 extensiones.py ~/Descargas
+```
+
 ## Pruebas
 
 ```bash
