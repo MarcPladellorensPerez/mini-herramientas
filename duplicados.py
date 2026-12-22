@@ -51,6 +51,22 @@ def buscar_duplicados(carpeta):
     return sorted(grupos)
 
 
+def espacio_recuperable(grupos):
+    """Bytes que se liberarían dejando una sola copia de cada grupo."""
+    return sum(g[0].stat().st_size * (len(g) - 1) for g in grupos)
+
+
+def legible(octetos):
+    """Convierte un número de bytes en un texto como '1.5 MB'."""
+    for unidad in ("B", "kB", "MB", "GB"):
+        if octetos < 1000:
+            break
+        octetos /= 1000
+    else:
+        unidad = "TB"
+    return f"{octetos} B" if unidad == "B" else f"{octetos:.1f} {unidad}"
+
+
 def main(argumentos=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("carpeta", type=Path, help="carpeta que se revisa")
@@ -65,6 +81,8 @@ def main(argumentos=None):
         print(f"Grupo {numero}:")
         for ruta in grupo:
             print(f"  {ruta}")
+    if grupos:
+        print(f"Espacio recuperable: {legible(espacio_recuperable(grupos))}")
 
 
 if __name__ == "__main__":
