@@ -23,6 +23,15 @@ class PruebasDuplicados(unittest.TestCase):
         self.crear("c.txt", "otro texto")
         self.assertEqual(buscar_duplicados(self.carpeta), [[a, b]])
 
+    def test_tamano_minimo(self):
+        self.crear("vacio1", "")
+        self.crear("vacio2", "")
+        a = self.crear("a.txt", "hola")
+        b = self.crear("b.txt", "hola")
+        self.assertEqual(buscar_duplicados(self.carpeta), [[a, b]])
+        self.assertEqual(buscar_duplicados(self.carpeta, minimo=4), [[a, b]])
+        self.assertEqual(buscar_duplicados(self.carpeta, minimo=5), [])
+
     def test_mismo_tamano_no_es_duplicado(self):
         self.crear("a.txt", "hola")
         self.crear("b.txt", "casa")

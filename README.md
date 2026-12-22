@@ -11,6 +11,12 @@ Ignora los enlaces simbólicos y las subcarpetas ocultas, como `.git`.
 python3 duplicados.py ~/Descargas
 ```
 
+Los archivos vacíos no se tienen en cuenta. Con `--minimo` se ignoran también los pequeños:
+
+```bash
+python3 duplicados.py ~/Descargas --minimo 1000000
+```
+
 ## Pruebas
 
 ```bash

@@ -19,10 +19,11 @@ def avisar(error):
     print(f"Aviso: no se pudo leer {error.filename}", file=sys.stderr)
 
 
-def buscar_duplicados(carpeta):
+def buscar_duplicados(carpeta, minimo=1):
     """Devuelve listas de rutas con el mismo contenido.
 
-    Ignora los enlaces simbólicos y las subcarpetas ocultas.
+    Ignora los enlaces simbólicos, las subcarpetas ocultas y los archivos de
+    menos de `minimo` bytes.
     """
     por_tamano = defaultdict(list)
     for raiz, subcarpetas, nombres in os.walk(carpeta, onerror=avisar):
@@ -37,9 +38,9 @@ def buscar_duplicados(carpeta):
                 avisar(error)
 
     grupos = []
-    for rutas in por_tamano.values():
+    for tamano, rutas in por_tamano.items():
         # Solo se lee el contenido de los archivos que coinciden en tamaño.
-        if len(rutas) < 2:
+        if tamano < minimo or len(rutas) < 2:
             continue
         por_huella = defaultdict(list)
         for ruta in rutas:
@@ -54,11 +55,18 @@ def buscar_duplicados(carpeta):
 def main(argumentos=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("carpeta", type=Path, help="carpeta que se revisa")
+    parser.add_argument(
+        "--minimo",
+        type=int,
+        default=1,
+        metavar="BYTES",
+        help="ignora los archivos más pequeños (por defecto, solo los vacíos)",
+    )
     opciones = parser.parse_args(argumentos)
     if not opciones.carpeta.is_dir():
         parser.error(f"no es una carpeta: {opciones.carpeta}")
 
-    grupos = buscar_duplicados(opciones.carpeta)
+    grupos = buscar_duplicados(opciones.carpeta, opciones.minimo)
     if not grupos:
         print("No hay duplicados.")
     for numero, grupo in enumerate(grupos, 1):
