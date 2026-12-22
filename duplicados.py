@@ -20,9 +20,14 @@ def avisar(error):
 
 
 def buscar_duplicados(carpeta):
-    """Devuelve listas de rutas con el mismo contenido, ignorando enlaces."""
+    """Devuelve listas de rutas con el mismo contenido.
+
+    Ignora los enlaces simbólicos y las subcarpetas ocultas.
+    """
     por_tamano = defaultdict(list)
-    for raiz, _, nombres in os.walk(carpeta, onerror=avisar):
+    for raiz, subcarpetas, nombres in os.walk(carpeta, onerror=avisar):
+        # Modificar la lista evita que os.walk entre en carpetas como .git.
+        subcarpetas[:] = [s for s in subcarpetas if not s.startswith(".")]
         for nombre in nombres:
             ruta = Path(raiz, nombre)
             try:

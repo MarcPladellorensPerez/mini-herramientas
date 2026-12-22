@@ -28,6 +28,11 @@ class PruebasDuplicados(unittest.TestCase):
         self.crear("b.txt", "casa")
         self.assertEqual(buscar_duplicados(self.carpeta), [])
 
+    def test_ignora_subcarpetas_ocultas(self):
+        self.crear("a.txt", "hola")
+        self.crear(".git/b.txt", "hola")
+        self.assertEqual(buscar_duplicados(self.carpeta), [])
+
 
 if __name__ == "__main__":
     unittest.main()
