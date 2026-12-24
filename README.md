@@ -27,8 +27,9 @@ python3 extensiones.py ~/Descargas
 
 ## Herramientas web
 
-En `web/` hay quince páginas sueltas. Se abren con el navegador desde `web/index.html`, sin instalar nada ni conexión.
+En `web/` hay dieciséis páginas sueltas. Se abren con el navegador desde `web/index.html`, sin instalar nada ni conexión.
 
+- `navaja.html`: cincuenta herramientas pequeñas en una sola página, con buscador y favoritas.
 - `impostor.html`: juego de palabras para jugar en grupo con un solo móvil.
 - `dembow.html`: caja de ritmos con acordes y melodía. Exporta MIDI y WAV.
 - `economia.html`: simula la progresión de un mapa de UEFN y genera los costes en Verse.
