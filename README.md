@@ -25,6 +25,17 @@ Cuenta los archivos de una carpeta por extensión, también en subcarpetas.
 python3 extensiones.py ~/Descargas
 ```
 
+## Herramientas web
+
+En `web/` hay seis páginas sueltas. Se abren con el navegador desde `web/index.html`, sin instalar nada ni conexión.
+
+- `impostor.html`: juego de palabras para jugar en grupo con un solo móvil.
+- `dembow.html`: caja de ritmos con acordes y melodía. Exporta MIDI y WAV.
+- `economia.html`: simula la progresión de un mapa de UEFN y genera los costes en Verse.
+- `guion.html`: mide guiones de vídeos cortos, con teleprompter y subtítulos SRT.
+- `combate.html`: marcador de taekwondo al mejor de tres asaltos.
+- `robot.html`: juego de programación en catalán, con doce niveles.
+
 ## Pruebas
 
 ```bash

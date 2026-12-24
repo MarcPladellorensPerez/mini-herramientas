@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El impostor de la cena</title>
+<meta name="claude:search" content="Juego de mesa para jugar en grupo con un solo móvil. Todos ven una palabra secreta menos el impostor; se dan pistas, se vota y se llevan puntos. Aspecto de carta de Navidad color vino y mostaza. Juego de palabras y deducción para fiestas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#7d0f2b;--deep:#5a0a1e;--ink:#fff4e2;--card:#fff4e2;--cink:#3d0a17;--gold:#f4b52e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.45 "Nunito Sans",system-ui,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:clip}
+main{max-width:560px;margin:auto;padding:22px 18px 40px}
+h1,h2,.big{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:44px}h2{font-size:32px}p{margin:10px 0}
+button,input,select{font:inherit;min-height:48px;border-radius:14px;border:0;color:var(--cink);background:var(--card);padding:0 16px}
+button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.go{background:var(--gold);font-size:21px;font-weight:800;width:100%;min-height:62px;margin-top:20px}
+.ghost{background:var(--deep);color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center}.row>input{flex:1}
+.panel{background:var(--deep);border-radius:22px;padding:18px;margin-top:18px}
+label.opt{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 0}
+input[type=checkbox]{width:28px;min-height:28px;accent-color:var(--gold)}
+#players{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#players button{background:var(--bg);color:var(--ink);min-height:44px}
+#players b{color:var(--gold);margin-left:8px}
+.card{height:min(56vh,430px);border-radius:28px;background:var(--card);color:var(--cink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;margin:20px 0;user-select:none;-webkit-user-select:none;touch-action:none;width:100%;position:relative;overflow:hidden}
+.card .big{font-size:clamp(34px,11vw,56px);overflow-wrap:anywhere}
+.card.bad{background:#1d1a2b;color:#fff}.card.back{background:var(--gold)}
+.vote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}.vote button{min-height:64px;overflow-wrap:anywhere}
+.vote button.sel{background:var(--gold);outline:4px solid var(--card)}
+.clock{font-size:92px;text-align:center;margin:14px 0}
+ol{padding:0;list-style:none;margin:14px 0}ol li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:2px solid var(--bg)}
+.msg{min-height:26px;color:var(--gold)}
+svg.host{display:block;width:100%;height:170px;margin:8px 0 -6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"></main>
+<script>{
+const W={
+"Cena de Navidad":"Turrón|Se parte;Polvorón|Se deshace;Canelones|Sobras;Escudella|Cuchara;Langostino|Pelar;Cava|Burbujas;Uvas|Doce;Roscón|Sorpresa;Mazapán|Figuritas;Neulas|Tubo;Pavo|Horno;Villancico|Cantar;Pandereta|Ruido;Tió de Nadal|Palos;Caganer|Escondido;Belén|Figuras;Reyes Magos|Camello;Amigo invisible|Secreto;Cuñado|Opinión;Brindis|Copa;Mantel|Mancha;Sobremesa|Larga;Lotería|Suerte;Calcetín|Chimenea;Espumillón|Brilla".split(";"),
+"Comida":"Croqueta|Abuela;Pizza|Compartir;Sushi|Palillos;Tortilla de patatas|Debate;Paella|Domingo;Kebab|Madrugada;Churros|Mojar;Gazpacho|Frío;Croissant|Capas;Lasaña|Capas;Aguacate|Hueso;Guacamole|Nachos;Hamburguesa|Pan;Helado|Se derrite;Palomitas|Ruido;Tiramisú|Café;Ensaimada|Caja;Calçots|Manchar;Butifarra|Parrilla;Pan con tomate|Aceite;Macarrones|Queso;Fuet|Rodajas;Sandía|Verano;Miel|Pegajoso".split(";"),
+"Lugares":"Aeropuerto|Esperar;Gimnasio|Espejo;Playa|Arena;Discoteca|Cola;Hospital|Pasillo;Ascensor|Silencio;Biblioteca|Silencio;Supermercado|Carro;Camping|Cremallera;Cementerio|Flores;Zoo|Rejas;Museo|No tocar;Peluquería|Espejo;Notaría|Firmar;Gasolinera|Olor;Estadio|Gritos;Castillo|Torre;Submarino|Presión;Casa rural|Leña;Parking|Planta;Autoescuela|Nervios;Lavandería|Vueltas;Karaoke|Vergüenza;Andorra|Curvas".split(";"),
+"Objetos":"Paraguas|Se pierde;Mando a distancia|Sofá;Cepillo de dientes|Mañana;Llaves|Bolsillo;Espejo|Mirar;Mochila|Peso;Ventilador|Verano;Maleta|Ruedas;Auriculares|Enredo;Tijeras|Cortar;Almohada|Lado frío;Imán|Nevera;Candado|Código;Linterna|Pilas;Escalera|Subir;Microondas|Pitido;Cinta adhesiva|Pegar;Despertador|Odio;Calculadora|Examen;Silla de camping|Plegar;Cargador|Prestar;Tupper|Devolver;Sartén|Aceite;Grapadora|Oficina".split(";"),
+"Profesiones":"Bombero|Sirena;Dentista|Miedo;Profesor|Pizarra;Pastelero|Madrugar;Árbitro|Insultos;Piloto|Altura;Fontanero|Goteo;Mago|Truco;Socorrista|Silla alta;Peluquero|Conversación;Taxista|Conversación;Detective|Lupa;Astronauta|Traje;Camarero|Bandeja;Cirujano|Guantes;Jardinero|Tijeras;Payaso|Zapatos;Cartero|Puertas;Carnicero|Turno;Juez|Mazo;Influencer|Aro de luz;Youtuber|Miniatura;Veterinario|Pelo;Electricista|Cables".split(";"),
+"Animales":"Pingüino|Caminar raro;Gato|Desprecio;Tiburón|Aleta;Jirafa|Cuello;Mosquito|Verano;Pulpo|Brazos;Koala|Dormir;Canguro|Bolsillo;Perezoso|Lento;Loro|Repetir;Murciélago|Boca abajo;Camello|Desierto;Erizo|Pinchar;Medusa|Playa;Gallo|Mañana;Hámster|Rueda;Paloma|Plaza;Vaca|Manchas;Delfín|Listo;Caracol|Lluvia;Búho|Noche;Elefante|Memoria;Cangrejo|De lado;Abeja|Miel".split(";"),
+"Acciones":"Roncar|Noche;Estornudar|Pañuelo;Aparcar|Maniobra;Ligar|Nervios;Regatear|Mercado;Bostezar|Contagioso;Patinar|Caerse;Copiar en un examen|Mirar;Mudarse|Cajas;Hacer dieta|Lunes;Esquiar|Frío;Bucear|Aire;Tatuarse|Para siempre;Cantar en la ducha|Eco;Montar un mueble|Sobran piezas;Hacerse un selfie|Brazo;Llegar tarde|Excusa;Dormir la siesta|Sofá;Pelar una cebolla|Llorar;Pasar la aspiradora|Ruido;Hacer cola|Paciencia;Tender la ropa|Pinzas;Planchar|Arrugas;Decir una mentira|Cara".split(";")};
+const app=document.getElementById("app"),K="impostor-v1";
+let S={players:["Jugador 1","Jugador 2","Jugador 3","Jugador 4"],score:{},cat:"Cena de Navidad",imp:1,hint:true,mins:3,used:[]};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const $=s=>app.querySelector(s);let G=null,tick=null;
+const host=`<svg class="host" viewBox="0 0 360 170" aria-hidden="true"><g fill="#fff4e2"><circle cx="55" cy="92" r="33"/><circle cx="138" cy="92" r="33"/><circle cx="305" cy="92" r="33"/></g><circle cx="221" cy="92" r="33" fill="#1d1a2b"/><g fill="#f4b52e"><path d="M22 76Q48 18 84 26L88 76z"/><path d="M105 76Q131 18 167 26L171 76z"/><path d="M188 76Q214 18 250 26L254 76z"/><path d="M272 76Q298 18 334 26L338 76z"/></g><g fill="#fff"><circle cx="86" cy="26" r="9"/><circle cx="169" cy="26" r="9"/><circle cx="252" cy="26" r="9"/><circle cx="336" cy="26" r="9"/><rect x="18" y="68" width="74" height="13" rx="6"/><rect x="101" y="68" width="74" height="13" rx="6"/><rect x="184" y="68" width="74" height="13" rx="6"/><rect x="268" y="68" width="74" height="13" rx="6"/></g><g fill="#3d0a17"><circle cx="45" cy="94" r="4"/><circle cx="65" cy="94" r="4"/><circle cx="128" cy="94" r="4"/><circle cx="148" cy="94" r="4"/><circle cx="295" cy="94" r="4"/><circle cx="315" cy="94" r="4"/></g><g fill="#f4b52e"><path d="M203 90l15 5-13 4zM239 90l-15 5 13 4z"/></g><path d="M46 107q9 8 18 0M129 107q9 8 18 0M296 107q9 8 18 0" stroke="#3d0a17" stroke-width="3" fill="none"/><path d="M211 108q14 9 23-4" stroke="#f4b52e" stroke-width="3" fill="none"/><path d="M0 130H360V170H0z" fill="#5a0a1e"/></svg>`;
+const maxImp=()=>Math.max(1,Math.floor((S.players.length-1)/2));
+function setup(m=""){clearInterval(tick);S.imp=Math.min(S.imp,maxImp());
+app.innerHTML=`<h1>El impostor de la cena</h1>${host}
+<p>Todos ven la misma palabra menos el impostor. Decid una pista por turnos y pilladlo.</p>
+<form class="row" id="add"><input id="name" maxlength="16" placeholder="Nombre de alguien" aria-label="Nombre de alguien" autocomplete="off"><button>Añadir</button></form>
+<div id="players">${S.players.map((p,i)=>`<button data-i="${i}" aria-label="Quitar a ${esc(p)}">${esc(p)}<b>×</b></button>`).join("")}</div><p class="msg" role="status">${m}</p>
+<div class="panel"><label class="opt">Palabras<select id="cat">${["Mezcla",...Object.keys(W)].map(c=>`<option${c==S.cat?" selected":""}>${c}</option>`).join("")}</select></label>
+<label class="opt">Impostores<select id="imp">${Array.from({length:maxImp()},(_,i)=>`<option${i+1==S.imp?" selected":""}>${i+1}</option>`).join("")}</select></label>
+<label class="opt">Minutos de debate<select id="mins">${[1,2,3,4,5,8].map(n=>`<option${n==S.mins?" selected":""}>${n}</option>`).join("")}</select></label>
+<label class="opt">El impostor recibe una pista<input type="checkbox" id="hint"${S.hint?" checked":""}></label></div>
+<button class="go" id="go">Repartir cartas</button>${Object.values(S.score).some(Boolean)?`<button class="ghost" id="reset" style="width:100%;margin-top:12px">Poner puntos a cero</button>`:""}`;
+$("#add").onsubmit=e=>{e.preventDefault();const v=$("#name").value.trim();if(!v)return;if(S.players.some(p=>p.toLowerCase()==v.toLowerCase()))return setup("Ese nombre ya está.");if(S.players.length>=16)return setup("Máximo 16 jugadores.");
+const d=S.players.findIndex(p=>/^Jugador \d+$/.test(p));if(d>=0)S.players[d]=v;else S.players.push(v);save();setup();$("#name").focus()};
+app.querySelectorAll("#players button").forEach(b=>b.onclick=()=>{S.players.splice(+b.dataset.i,1);save();setup()});
+$("#cat").onchange=e=>{S.cat=e.target.value;save()};$("#imp").onchange=e=>{S.imp=+e.target.value;save()};$("#mins").onchange=e=>{S.mins=+e.target.value;save()};$("#hint").onchange=e=>{S.hint=e.target.checked;save()};
+if($("#reset"))$("#reset").onclick=()=>{S.score={};save();setup("Puntos a cero.")};
+$("#go").onclick=()=>{if(S.players.length<3)return setup("Hacen falta 3 jugadores como mínimo.");start()}}
+function start(){let pool=(S.cat=="Mezcla"?Object.values(W).flat():W[S.cat]),free=pool.filter(x=>!S.used.includes(x));if(!free.length){S.used=S.used.filter(x=>!pool.includes(x));free=pool}
+const pick=free[rnd(free.length)];S.used.push(pick);save();const [word,hint]=pick.split("|"),n=S.players.length,imp=new Set();while(imp.size<S.imp)imp.add(rnd(n));
+G={word,hint,imp,out:new Set(),i:0,first:rnd(n)};pass()}
+function pass(){const p=S.players[G.i];let seen=false;
+app.innerHTML=`<h2>Pasa el móvil a ${esc(p)}</h2><p>Que nadie más mire. Mantén pulsada la carta para verla.</p><button class="card back" id="card"><span class="big">Mantén pulsado</span></button><button class="go" id="next" disabled style="opacity:.45">${G.i+1<S.players.length?"Vista, siguiente":"Vista, empezar"}</button>`;
+const c=$("#card"),show=()=>{seen=true;const bad=G.imp.has(G.i);c.className="card"+(bad?" bad":"");c.innerHTML=bad?`<span class="big">Eres el impostor</span><p>${S.hint?"Tu pista: "+esc(G.hint):"Disimula y escucha."}</p>`:`<p>La palabra es</p><span class="big">${esc(G.word)}</span>`},
+hide=()=>{c.className="card back";c.innerHTML='<span class="big">Mantén pulsado</span>';if(seen){$("#next").disabled=false;$("#next").style.opacity=1}};
+c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);show()};c.onpointerup=c.onpointercancel=hide;c.oncontextmenu=e=>e.preventDefault();
+c.onkeydown=e=>{if((e.key==" "||e.key=="Enter")&&!e.repeat){e.preventDefault();show()}};c.onkeyup=hide;c.onblur=()=>seen&&hide();
+$("#next").onclick=()=>{G.i++;G.i<S.players.length?pass():talk()}}
+function talk(){let end=Date.now()+S.mins*6e4,left=0,run=true;clearInterval(tick);
+app.innerHTML=`<h2>Empieza ${esc(S.players[G.first])}</h2><p>Una palabra de pista cada uno. Después, debate libre.</p><div class="big clock" id="clock" role="timer"></div><div class="row"><button class="ghost" id="pause" style="flex:1">Pausar</button><button class="ghost" id="plus" style="flex:1">Un minuto más</button></div><button class="go" id="vote">Votar ya</button>`;
+const draw=()=>{const s=Math.max(0,Math.ceil((run?end-Date.now():left)/1000));$("#clock").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(!s&&run){clearInterval(tick);navigator.vibrate&&navigator.vibrate(400);vote("Se acabó el tiempo.")}};
+draw();tick=setInterval(draw,200);
+$("#pause").onclick=e=>{run?left=end-Date.now():end=Date.now()+left;run=!run;e.target.textContent=run?"Pausar":"Seguir"};$("#plus").onclick=()=>{run?end+=6e4:left+=6e4;draw()};$("#vote").onclick=()=>vote()}
+function vote(m=""){clearInterval(tick);let sel=null;app.innerHTML=`<h2>¿A quién echáis?</h2><p>${m} Señalad todos a la vez y marcad al más votado.</p><div class="vote">${S.players.map((p,i)=>G.out.has(i)?"":`<button data-i="${i}">${esc(p)}</button>`).join("")}</div><button class="go" id="out" disabled style="opacity:.45">Echar</button><button class="ghost" id="back" style="width:100%;margin-top:12px">Empate, seguir hablando</button>`;
+app.querySelectorAll(".vote button").forEach(b=>b.onclick=()=>{app.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel=+b.dataset.i;const o=$("#out");o.disabled=false;o.style.opacity=1;o.textContent="Echar a "+S.players[sel]});
+$("#back").onclick=talk;$("#out").onclick=()=>{G.out.add(sel);const alive=S.players.map((_,i)=>i).filter(i=>!G.out.has(i)),bad=alive.filter(i=>G.imp.has(i)).length,was=G.imp.has(sel);
+if(!bad)return last(sel);if(bad>=alive.length-bad)return finish(false,`${S.players[sel]} era inocente y ya no podéis ganar.`.replace("era inocente",was?"era impostor":"era inocente"));
+G.first=alive[rnd(alive.length)];app.innerHTML=`<h2>${esc(S.players[sel])} ${was?"era impostor":"era inocente"}</h2><p>${bad==1?"Queda 1 impostor":"Quedan "+bad+" impostores"} en la mesa.</p><button class="go" id="k">Otra ronda de pistas</button>`;$("#k").onclick=talk}}
+function last(i){app.innerHTML=`<h2>${esc(S.players[i])} era impostor</h2><p>Última oportunidad: si adivina la palabra en voz alta, gana.</p><div class="card back"><span class="big">¿Qué palabra era?</span></div><button class="go" id="no">Ha fallado</button><button class="ghost" id="yes" style="width:100%;margin-top:12px">La ha adivinado</button>`;$("#no").onclick=()=>finish(true,"Impostor pillado.");$("#yes").onclick=()=>finish(false,"Pillado, pero ha adivinado la palabra.")}
+function finish(good,m){S.players.forEach((p,i)=>{if(G.imp.has(i)!==good)S.score[p]=(S.score[p]||0)+(good?1:2)});save();
+app.innerHTML=`<h2>${good?"Gana la mesa":S.imp>1?"Ganan los impostores":"Gana el impostor"}</h2><p>${esc(m)}</p><div class="card" style="height:auto;padding:30px"><p>La palabra era</p><span class="big">${esc(G.word)}</span><p>Impostor: ${esc([...G.imp].map(i=>S.players[i]).join(", "))}</p></div><div class="panel"><b>Puntos</b><ol>${S.players.slice().sort((a,b)=>(S.score[b]||0)-(S.score[a]||0)).map(p=>`<li><span>${esc(p)}</span><span>${S.score[p]||0}</span></li>`).join("")}</ol></div><button class="go" id="again">Otra partida</button><button class="ghost" id="cfg" style="width:100%;margin-top:12px">Cambiar jugadores o palabras</button>`;
+$("#again").onclick=start;$("#cfg").onclick=()=>setup()}
+setup()}</script></body></html>

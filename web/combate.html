@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marcador de combate</title>
+<meta name="claude:search" content="Marcador de taekwondo (kyorugi) para entrenar o arbitrar desde el móvil. Cronómetro, puntos por técnica, gam-jeom, mejor de tres asaltos, diferencia de puntos, descanso, deshacer y registro. Pantalla partida en azul y rojo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&display=swap">
+<style>
+:root{--b:#0a47c9;--r:#d3161f}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#fff;color:#111;font:600 19px/1.25 "Saira Condensed","Arial Narrow",sans-serif;overflow-x:clip}
+button,select{font:inherit;border:0;border-radius:8px;min-height:44px;cursor:pointer;color:inherit}button:focus-visible,select:focus-visible{outline:4px solid #ffd21f;outline-offset:2px}
+#b{min-height:100dvh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr auto}
+#top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#fff}
+#time{font-size:76px;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}#time.rest{color:#777}#round{font-size:20px}
+#play{background:#111;color:#fff;font-size:22px;padding:0 18px;min-height:60px;flex:none}
+.side{color:#fff;padding:14px;display:flex;flex-direction:column;gap:10px}.side.az{background:var(--b)}.side.ro{background:var(--r)}
+.name{background:none;border:0;border-bottom:2px solid #ffffff80;border-radius:0;color:#fff;font:800 24px "Saira Condensed","Arial Narrow",sans-serif;width:100%;min-height:44px;padding:0}
+.name:focus{outline:3px solid #ffd21f}
+.pts{font-size:clamp(110px,34vw,250px);font-weight:800;line-height:.86;text-align:center;font-variant-numeric:tabular-nums;margin:auto 0}
+.won{display:flex;gap:8px;justify-content:center}.won i{width:22px;height:22px;border:3px solid #fff;border-radius:50%}.won i.on{background:#fff}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.keys button{background:#fff;color:#111;min-height:56px;font-size:18px;line-height:1.05;padding:4px}.keys b{font-size:26px;display:block}.keys .gj{background:#ffd21f}
+.keys button:disabled{opacity:.45}
+#bot{grid-column:1/-1;display:flex;gap:8px;padding:10px 14px;background:#fff}#bot button{flex:1;background:#e9e9ec}
+dialog{border:0;border-radius:18px;padding:22px;width:min(92vw,460px);max-height:88dvh;overflow:auto;color:#111}dialog::backdrop{background:#000a}
+dialog h2{font-size:34px;line-height:1;margin:0 0 10px}dialog button{background:#111;color:#fff;width:100%;margin-top:10px;min-height:54px}dialog button.az{background:var(--b)}dialog button.ro{background:var(--r)}
+dialog label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}dialog select{background:#e9e9ec;padding:0 10px}
+#log li{padding:4px 0}
+@media(min-width:760px) and (orientation:landscape){.keys{grid-template-columns:repeat(3,minmax(0,1fr))}.pts{font-size:min(30vh,250px)}}
+</style></head><body><div id="b">
+<header id="top"><div><div id="round">Asalto 1</div><div id="time" role="timer">2:00</div></div><button id="play">Empezar</button></header>
+<section class="side az" id="s0"></section><section class="side ro" id="s1"></section>
+<footer id="bot"><button id="undo">Deshacer</button><button id="logb">Registro</button><button id="cfg">Ajustes</button></footer></div>
+<dialog id="dlg"></dialog>
+<script>{
+const $=i=>document.getElementById(i),T=[["Puño",1],["Peto",2],["Cabeza",3],["Giro peto",4],["Giro cabeza",6]],K="combate-v1";
+let C={time:120,rest:60,gap:15,gj:5,names:["Azul","Rojo"]};try{C=Object.assign(C,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(C))}catch(e){}};
+let M,hist=[],run=false,end=0,ac,lock;
+const fresh=()=>({p:[0,0],g:[0,0],w:[0,0],r:1,rest:false,left:C.time*1000,log:[],over:false});M=fresh();
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const left=()=>run?Math.max(0,end-performance.now()):M.left;
+function beep(n=1,f=880){try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.28;o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.25)}}catch(e){}navigator.vibrate&&navigator.vibrate(n>1?[200,80,200]:80)}
+const snap=()=>{hist.push(JSON.stringify({...M,left:left()}));if(hist.length>200)hist.shift()};
+for(const i of[0,1]){$("s"+i).innerHTML=`<input class="name" maxlength="18" aria-label="Nombre del lado ${i?"rojo":"azul"}"><div class="won" aria-label="Asaltos ganados"><i></i><i></i></div><div class="pts">0</div><div class="gjc"></div><div class="keys">${T.map(([n,v])=>`<button data-v="${v}" data-n="${n}"><b>+${v}</b>${n}</button>`).join("")}<button class="gj" data-g="1"><b>GJ</b>Falta</button></div>`;
+const inp=$("s"+i).querySelector("input");inp.value=C.names[i];inp.onchange=()=>{C.names[i]=inp.value.trim()||["Azul","Rojo"][i];inp.value=C.names[i];save()};
+$("s"+i).querySelectorAll(".keys button").forEach(b=>b.onclick=()=>{if(M.over||M.rest)return;snap();const t=fmt(left());if(b.dataset.g){M.g[i]++;M.p[1-i]++;M.log.push(`Asalto ${M.r}, ${t}: gam-jeom a ${C.names[i]}`)}else{M.p[i]+=+b.dataset.v;M.log.push(`Asalto ${M.r}, ${t}: ${C.names[i]} +${b.dataset.v} (${b.dataset.n.toLowerCase()})`)}draw();check()})}
+function check(){for(const i of[0,1])if(M.g[i]>=C.gj)return won(1-i,`${C.gj} gam-jeom de ${C.names[i]}`);const d=M.p[0]-M.p[1];if(C.gap&&Math.abs(d)>=C.gap)won(d>0?0:1,`diferencia de ${Math.abs(d)} puntos`)}
+function stop(){M.left=left();run=false}
+function won(i,why){stop();beep(2,520);M.w[i]++;M.log.push(`Asalto ${M.r} para ${C.names[i]} (${M.p[0]}-${M.p[1]}): ${why}`);
+if(M.w[i]>1){M.over=true;draw();return ask(`Gana ${C.names[i]}`,`${M.w[0]}-${M.w[1]} en asaltos. Último asalto por ${why}.`,[["Combate nuevo",i?"ro":"az",reset],["Cerrar","",()=>{}]])}
+draw();ask(`Asalto para ${C.names[i]}`,`${M.p[0]}-${M.p[1]}, por ${why}.`,[["Empezar descanso",i?"ro":"az",()=>{M.rest=true;M.left=C.rest*1000;go()}],["Saltar descanso","",next]])}
+function next(){stop();M.rest=false;M.r++;M.p=[0,0];M.g=[0,0];M.left=C.time*1000;draw()}
+function timeUp(){run=false;M.left=0;if(M.rest){beep(2,1100);return next()}beep(3,520);if(M.p[0]!=M.p[1])return won(M.p[0]>M.p[1]?0:1,"puntos al acabar el tiempo");draw();
+ask("Empate a "+M.p[0],"Decide el árbitro por superioridad. ¿Para quién es el asalto?",[[C.names[0],"az",()=>won(0,"superioridad")],[C.names[1],"ro",()=>won(1,"superioridad")]])}
+function go(){if(M.over||run)return;if(M.left<=0)return timeUp();end=performance.now()+M.left;run=true;beep();draw();navigator.wakeLock?.request("screen").then(l=>lock=l).catch(()=>{})}
+function reset(){run=false;hist=[];M=fresh();draw()}
+function draw(){const t=$("time");t.textContent=fmt(left());t.className=M.rest?"rest":"";$("round").textContent=M.over?"Combate acabado":M.rest?"Descanso":"Asalto "+M.r;$("play").textContent=M.over?"Nuevo":run?"Parar":M.rest||M.left<C.time*1000?"Seguir":"Empezar";$("undo").disabled=!hist.length;
+for(const i of[0,1]){const s=$("s"+i);s.querySelector(".pts").textContent=M.p[i];s.querySelector(".gjc").textContent=`Gam-jeom: ${M.g[i]} de ${C.gj}`;s.querySelectorAll(".won i").forEach((e,k)=>e.className=k<M.w[i]?"on":"");s.querySelectorAll(".keys button").forEach(b=>b.disabled=M.over||M.rest)}}
+function ask(h,p,bs){const d=$("dlg");d.replaceChildren();const a=document.createElement("h2"),q=document.createElement("p");a.textContent=h;q.textContent=p;d.append(a,q);bs.forEach(([t,c,f])=>{const b=document.createElement("button");b.textContent=t;b.className=c;b.onclick=()=>{d.close();f()};d.append(b)});const u=document.createElement("button");if(hist.length){u.textContent="Deshacer lo último";u.style.cssText="background:#e9e9ec;color:#111";u.onclick=()=>{d.close();undo()};d.append(u)}d.oncancel=e=>e.preventDefault();d.showModal()}
+function undo(){if(!hist.length)return;run=false;M=JSON.parse(hist.pop());draw()}
+$("undo").onclick=undo;$("play").onclick=()=>{if(M.over)return reset();if(run){stop();draw()}else go()};
+$("logb").onclick=()=>{const d=$("dlg");d.oncancel=null;d.innerHTML='<h2>Registro</h2><ul id="log"></ul><button id="cp">Copiar</button><button id="cl">Cerrar</button>';(M.log.length?M.log:["Aún no hay puntos."]).forEach(x=>{const l=document.createElement("li");l.textContent=x;$("log").append(l)});$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(M.log.join("\n"));$("cp").textContent="Copiado"}catch(e){$("cp").textContent="No se ha podido copiar"}};$("cl").onclick=()=>d.close();d.showModal()};
+$("cfg").onclick=()=>{const d=$("dlg"),o=(k,l,v,f=x=>x)=>`<label>${l}<select data-k="${k}">${v.map(x=>`<option value="${x}"${x==C[k]?" selected":""}>${f(x)}</option>`).join("")}</select></label>`,m=x=>fmt(x*1000);d.oncancel=null;
+d.innerHTML=`<h2>Ajustes</h2>${o("time","Duración del asalto",[60,90,120,180],m)}${o("rest","Descanso",[30,60,90],m)}${o("gap","Diferencia que acaba el asalto",[0,12,15,20],x=>x||"No usar")}${o("gj","Gam-jeom que pierden el asalto",[5,10])}<p>De serie: valores de World Taekwondo desde junio de 2026 (1, 2, 3, 4 y 6 puntos, diferencia de 15). En semifinales y finales sénior la diferencia no se aplica. No incluye los puntos dobles por pasividad.</p><button id="new">Guardar y empezar de cero</button><button id="cl">Guardar</button>`;
+d.querySelectorAll("select").forEach(s=>s.onchange=()=>{C[s.dataset.k]=+s.value;save();if(!run&&!M.rest&&M.r==1&&!M.log.length)M.left=C.time*1000;draw()});$("new").onclick=()=>{d.close();reset()};$("cl").onclick=()=>d.close();d.showModal()};
+addEventListener("keydown",e=>{if(e.code=="Space"&&e.target==document.body){e.preventDefault();$("play").click()}});
+let lastS;setInterval(()=>{if(!run)return;const l=left();if(l<=0)return timeUp();const s=Math.ceil(l/1000);if(s!=lastS){lastS=s;$("time").textContent=fmt(l);if(s==10&&!M.rest)beep(1,1200)}},50);
+draw()}</script></body></html>

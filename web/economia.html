@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Economía de mapas</title>
+<meta name="claude:search" content="Simulador de progresión para mapas de Fortnite UEFN de tipo +1, tycoon o ingresos pasivos. Calcula cuánto tarda cada nivel, detecta muros, ajusta la curva a una duración y copia los costes en Verse. Fondo blanco con líneas de colores de metro. Calculadora de balance de juegos.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f2f4f7);--soft:light-dark(#eceff3,#1d232c);--blue:light-dark(#0a5cff,#5b93ff);--red:light-dark(#e6261f,#ff625c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1160px;margin:auto;padding:20px 16px}h1{font-size:36px;line-height:1.05;margin:0;font-weight:800}h2{font-size:23px;margin:26px 0 10px;font-weight:800}
+.hero{background:#0a5cff;color:#fff}#sum{font-size:21px;font-weight:700;margin:10px 0 0;line-height:1.3}
+button,input,select{font:inherit;min-height:44px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);padding:0 14px}button{cursor:pointer;font-weight:700}button:focus-visible,input:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.pre button{background:#fff;color:#0a3fb8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 24px}
+.f{display:grid;grid-template-columns:1fr 104px;align-items:center;gap:0 10px;padding:6px 0}.f input[type=range]{grid-column:1/-1;padding:0;accent-color:var(--blue);width:100%;background:none}.f input[type=number]{width:100%;padding:0 8px;text-align:right}
+#chart{display:flex;align-items:flex-end;gap:2px;height:230px;border-bottom:8px solid var(--blue);position:relative}#chart i{flex:1;background:var(--blue);min-height:2px;border-radius:3px 3px 0 0}#chart i.bad{background:var(--red)}
+#wall{position:absolute;left:0;right:0;border-top:3px dashed var(--red);pointer-events:none}#wall span{position:absolute;right:0;bottom:3px;font-weight:700;color:var(--red);background:var(--bg);padding:0 5px;font-size:14px}
+.ax{display:flex;justify-content:space-between;font-size:14px;padding-top:6px}
+#tip{min-height:26px;font-weight:700}.fix{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fix input{width:92px}.go{background:var(--blue);color:light-dark(#fff,#0e1116)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:7px 4px;border-bottom:1px solid var(--soft)}td:first-child,th:first-child{text-align:left}tr.bad td{color:var(--red);font-weight:700}@media(max-width:600px){table{font-size:13.5px}}
+pre{background:var(--soft);border-radius:12px;padding:14px;overflow-x:auto;font:14px/1.5 ui-monospace,Consolas,monospace;max-height:340px}
+</style></head><body>
+<div class="hero"><div class="w"><h1>Economía de mapas</h1><p id="sum" role="status"></p><div class="pre" id="pre"></div></div></div>
+<div class="w"><div id="chart" role="img" aria-label="Tiempo que tarda cada nivel"></div><div class="ax"><span>Nivel 1</span><span id="lastl"></span></div><p id="tip" role="status"></p>
+<h2>Ajusta la curva</h2><div class="grid" id="fs"></div>
+<h2>Que dure lo que tú quieras</h2><div class="fix"><label for="goal">Minutos en total</label><input id="goal" type="number" min="1" max="6000" value="45"><button class="go" id="solve">Ajustar los costes</button><span id="sm" role="status"></span></div>
+<h2>Código para UEFN</h2><p>Dos listas y dos funciones para pegar en tu archivo .verse. El índice 0 es la primera mejora.</p><pre id="verse"></pre><div class="fix"><button id="cv">Copiar Verse</button><button id="cc">Copiar tabla CSV</button></div>
+<h2>Nivel a nivel</h2><table><thead><tr><th>Nivel</th><th>Coste</th><th>Ganancia</th><th>Tarda</th><th>Total</th></tr></thead><tbody id="tb"></tbody></table></div>
+<script>{
+const $=i=>document.getElementById(i),K="economia-v1";
+const F=[["n","Niveles",3,100,1],["gain","Ganancia por acción al empezar",1,1000,1],["sec","Segundos por acción",.1,20,.1],["gg","La ganancia se multiplica por nivel",1,3,.01],["pas","Ingreso pasivo por segundo",0,500,1],["pg","El pasivo se multiplica por nivel",1,3,.01],["cost","Coste de la primera mejora",1,5000,1],["cg","El coste se multiplica por nivel",1,4,.001],["eff","Ritmo real del jugador (%)",20,100,5],["wall","Un nivel es muro a partir de (min)",.5,30,.5]];
+const PR={"+1 por golpe":{n:30,gain:1,sec:.5,gg:1.25,pas:0,pg:1,cost:15,cg:1.38,eff:80,wall:5},"Robar y generar":{n:25,gain:20,sec:18,gg:1.3,pas:2,pg:1.32,cost:60,cg:1.45,eff:70,wall:5},"Tycoon":{n:40,gain:5,sec:4,gg:1.12,pas:3,pg:1.22,cost:50,cg:1.28,eff:90,wall:6},"Partida corta":{n:12,gain:1,sec:1,gg:1.4,pas:0,pg:1,cost:10,cg:1.6,eff:85,wall:3}};
+let S={...PR["+1 por golpe"]};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const nice=v=>{if(v<100)return Math.max(1,Math.round(v));const p=10**(Math.floor(Math.log10(v))-1);return Math.round(v/p)*p};
+const sim=s=>{let t=0;const r=[];for(let i=0;i<s.n;i++){const g=Math.max(1,Math.round(s.gain*s.gg**i)),p=Math.round(s.pas*s.pg**i),c=nice(s.cost*s.cg**i),d=c/(g/s.sec*s.eff/100+p);t+=d;r.push({c,g,p,d,t})}return r};
+const T=s=>s<60?(s<10?s.toFixed(1):Math.round(s))+" s":s<3600?(m=>Math.floor(m/60)+" min"+(m%60?" "+m%60+" s":""))(Math.round(s)):(m=>Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":""))(Math.round(s/60));
+const B=v=>{const u=["","K","M","B","T","Qa","Qi"];let i=0;while(v>=1000&&i<6){v/=1000;i++}return(i&&v<100?+v.toFixed(1):Math.round(v)).toLocaleString("es")+u[i]};
+$("pre").innerHTML=Object.keys(PR).map(k=>`<button>${k}</button>`).join("");[...$("pre").children].forEach(b=>b.onclick=()=>{S={...PR[b.textContent]};put();draw()});
+$("fs").innerHTML=F.map(([k,l,a,b,s])=>`<div class="f"><label for="n-${k}">${l}</label><input type="number" id="n-${k}" min="${a}" max="${b}" step="${s}"><input type="range" id="r-${k}" min="${a}" max="${b}" step="${s}" aria-label="${l}"></div>`).join("");
+const put=()=>F.forEach(([k])=>{$("n-"+k).value=S[k];$("r-"+k).value=S[k]});
+F.forEach(([k,,a,b])=>{for(const p of["n-","r-"]){$(p+k).oninput=e=>{let v=parseFloat(e.target.value);if(!isFinite(v))return;v=Math.min(b,Math.max(a,v));if(k=="n")v=Math.round(v);S[k]=v;$((p=="n-"?"r-":"n-")+k).value=v;draw()};$(p+k).onchange=()=>put()}});
+let R,V;function draw(){R=sim(S);const mx=Math.max(...R.map(r=>r.d)),w=S.wall*60,bad=R.map((r,i)=>r.d>w?i+1:0).filter(Boolean),tot=R.at(-1).t;
+$("chart").innerHTML=R.map((r,i)=>`<i class="${r.d>w?"bad":""}" style="height:${r.d/mx*100}%" title="Nivel ${i+1}: ${T(r.d)}"></i>`).join("")+(w<mx?`<div id="wall" style="bottom:${w/mx*100}%"><span>${T(w)}</span></div>`:"");$("lastl").textContent=`Nivel ${S.n}: ${T(R.at(-1).d)}`;
+$("sum").textContent=`Llegar al nivel ${S.n} cuesta ${T(tot)}. En los primeros 5 minutos se suben ${R.filter(r=>r.t<=300).length} niveles.`;
+const drop=R.at(-1).d<R[0].d;$("tip").textContent=R[0].d>45?`La primera mejora tarda ${T(R[0].d)}. Baja el primer coste para que enganche antes.`:bad.length?`Muro desde el nivel ${bad[0]}: ${bad.length==1?"ese nivel pasa":bad.length+" niveles pasan"} de ${T(w)}. Sube la ganancia o baja el multiplicador de coste.`:drop?"Los últimos niveles van más rápido que el primero. Sube el multiplicador de coste.":"Sin muros. La curva sube poco a poco.";
+$("tb").innerHTML=R.map((r,i)=>`<tr class="${r.d>w?"bad":""}"><td>${i+1}</td><td>${B(r.c)}</td><td>${B(r.g)}${r.p?` + ${B(r.p)}/s`:""}</td><td>${T(r.d)}</td><td>${T(r.t)}</td></tr>`).join("");
+const big=R.some(r=>!Number.isSafeInteger(r.c)||!Number.isSafeInteger(r.g)||!Number.isSafeInteger(r.p)),arr=k=>`array{${R.map(r=>r[k]).join(", ")}}`,fn=(n,a)=>`${n}(Level : int) : int =\n    if (Value := ${a}[Level]):\n        Value\n    else:\n        0`;
+V=big?"# Los costes son demasiado grandes para un número entero seguro.\n# Baja los niveles o el multiplicador de coste.":[`# ${S.n} niveles, ${T(tot)} en total`,`UpgradeCosts : []int = ${arr("c")}`,`GainPerAction : []int = ${arr("g")}`,...(S.pas?[`PassivePerSecond : []int = ${arr("p")}`]:[]),"",fn("GetUpgradeCost","UpgradeCosts"),"",fn("GetGainPerAction","GainPerAction"),...(S.pas?["",fn("GetPassivePerSecond","PassivePerSecond")]:[])].join("\n");
+$("verse").textContent=V;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+$("solve").onclick=()=>{const g=+$("goal").value*60;if(!(g>0))return;let a=1,b=4;const f=x=>sim({...S,cg:x}).at(-1).t;if(f(a)>g||f(b)<g){$("sm").textContent=f(a)>g?"Ni con el coste fijo baja tanto. Quita niveles o sube la ganancia.":"No llega ni con la curva máxima. Añade niveles.";return}for(let i=0;i<50;i++){const m=(a+b)/2;f(m)<g?a=m:b=m}S.cg=+((a+b)/2).toFixed(3);put();draw();$("sm").textContent=`Listo: coste ×${S.cg} por nivel, ${T(R.at(-1).t)}.`};
+const cp=async(b,t)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent="Copiado"}catch(e){b.textContent="No se ha podido copiar"}setTimeout(()=>b.textContent=o,1500)};
+$("cv").onclick=e=>cp(e.target,V);$("cc").onclick=e=>cp(e.target,"nivel,coste,ganancia,pasivo_s,segundos,acumulado_s\n"+R.map((r,i)=>[i+1,r.c,r.g,r.p,r.d.toFixed(1),r.t.toFixed(1)].join()).join("\n"));
+put();draw()}</script></body></html>

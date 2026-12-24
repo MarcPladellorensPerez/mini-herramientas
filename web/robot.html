@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot pastisser</title>
+<meta name="claude:search" content="Joc de programació per a nens i nenes en català. Es dona ordres a un robot pastisser perquè reculli ingredients i arribi al forn, amb repeticions i funcions, en dotze nivells, i es pot veure el programa en Python. Aspecte de pastisseria rosa i xocolata. Trencaclosques de programació per blocs.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{--bg:#ffb3cb;--choc:#4b2115;--cream:#fff7ea;--mint:#7fd6bd;--red:#e0244f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--choc);font:600 17px/1.35 "Baloo 2",ui-rounded,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:14px 16px 40px;display:grid;gap:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:32px;line-height:1;margin:0;font-weight:800}
+button{font:inherit;color:inherit;border:0;border-radius:14px;min-height:46px;cursor:pointer;background:var(--cream);padding:4px 12px}button:focus-visible{outline:4px solid var(--red);outline-offset:2px}button:disabled{opacity:.45}
+#board{background:var(--choc);border-radius:24px;padding:12px}#svg{display:block;width:100%;height:min(46vh,430px)}
+#robot{transition:transform .26s ease-in-out}
+#say{min-height:28px;margin:0;font-weight:800}
+.ops{display:flex;flex-wrap:wrap;gap:8px}.ops button{background:var(--choc);color:var(--cream);flex:1 1 88px}
+.ops .f1{background:#1d7f69}.ops .f2{background:#6b3fa0}
+.box{background:var(--cream);border-radius:18px;padding:10px 12px;margin-bottom:10px;border:4px solid transparent}.box.on{border-color:var(--red)}
+.box h2{font-size:18px;margin:0 0 6px;display:flex;justify-content:space-between}.box h2 button{min-height:44px;margin:-6px -6px -6px 0;background:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:48px}.chip{display:flex;border-radius:12px;overflow:hidden;background:var(--choc);color:#fff}.chip button{background:none;border-radius:0;color:#fff;padding:2px 10px}.chip .x{background:#0003;min-width:44px}.chip.c1{background:#1d7f69}.chip.c2{background:#6b3fa0}.chip.now{outline:4px solid var(--red)}
+.run{display:flex;gap:8px}.run button{flex:1;min-height:56px;font-size:20px;font-weight:800}.run #step,.run #back{font-size:17px;padding:4px 6px}#go{background:var(--red);color:#fff;flex:2}
+#lv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#lv button{padding:2px;line-height:1.1}#lv .cur{background:var(--choc);color:#fff}#lv small{display:block;font-size:14px;letter-spacing:1px}
+pre{background:var(--choc);color:var(--cream);border-radius:18px;padding:14px;overflow-x:auto;font:15px/1.5 ui-monospace,Consolas,monospace;margin:0}
+details summary{cursor:pointer;min-height:44px;padding-top:10px}
+@media(min-width:860px){main{grid-template-columns:1.1fr 1fr;align-items:start}header,#foot{grid-column:1/-1}#svg{height:460px}}
+@media(prefers-reduced-motion:reduce){#robot{transition:none}}
+</style></head><body><main>
+<header><h1>Robot pastisser</h1><div id="stars" aria-live="polite"></div></header>
+<section><div id="board"><svg id="svg" role="img" aria-label="Tauler del nivell"></svg></div><p id="say" role="status" style="margin-top:12px"></p></section>
+<section><div class="ops" id="ops" style="margin-bottom:12px"></div><div id="progs"></div><div class="run"><button id="go">Cuina!</button><button id="step">Pas a pas</button><button id="back">Reinicia</button></div></section>
+<section id="foot"><div id="lv" aria-label="Nivells"></div><details><summary>Mira el teu programa en Python</summary><pre id="py"></pre></details><p>Toca una ordre del programa per repetir-la més vegades. Guanyes quan tens tots els ingredients i ets al forn.</p></section>
+</main><script>{
+// ops: a avança, e esquerra, d dreta, 1/2 funcions. s: inici [x,y,direcció 0E 1S 2O 3N]; par: ordres per a 3 estrelles; sol: solució de referència
+const L=[
+{t:"Porta la maduixa al forn.",m:["..oF"],s:[0,0,0],par:3,sol:["aaa"]},
+{t:"Aquí cal girar a la dreta.",m:["..o","##.","##F"],s:[0,0,0],par:5,sol:["aadaa"]},
+{t:"Ara, esquerra i dreta.",m:["##oF","##.#","..o#"],s:[0,2,0],par:7,sol:["aaeaada"]},
+{t:"Nou: toca una ordre per repetir-la.",m:["...oo..F"],s:[0,0,0],rep:1,par:1,sol:["a7"]},
+{t:"Quantes caselles hi ha a cada costat?",m:["....o","####.","####o","####.","####F"],s:[0,0,0],rep:1,par:3,sol:["a4da4"]},
+{t:"La volta a l'obrador.",m:["...o",".##.",".##.","F..o"],s:[0,0,0],rep:1,par:5,sol:["a3da3da3"]},
+{t:"Nou: la recepta F1. Busca què es repeteix a l'escala.",m:[".o###","#.o##","##.o#","###.F"],s:[0,0,0],rep:1,f:1,par:6,sol:["13a","adae"]},
+{t:"Puja, creua, baixa i torna-hi.",m:["o.o#o.o##",".#.#.#.##",".#...#..F"],s:[0,2,0],rep:1,f:1,par:9,sol:["12","ea2da2da2ea2"]},
+{t:"Surts del forn i has de tornar-hi.",m:["F...o",".###.",".###.",".###.","o...o"],s:[0,0,0],rep:1,f:1,par:3,sol:["14","a4d"]},
+{t:"Quatre braços iguals. Com es torna enrere?",m:["##o##","##.##","o.F.o","##.##","##o##"],s:[2,2,0],rep:1,f:1,par:5,sol:["14","a2d2a2d"]},
+{t:"Neteja tota la safata.",m:[".ooooo","oooooo","oooooo","Fooooo"],s:[0,0,0],rep:1,f:2,par:9,sol:["12","a5dada5eae"]},
+{t:"Repte final: una recepta dins d'una altra.",m:["##.F.##","#..#..#","..###..","o#####o","..###..","#..#..#","##.o.##"],s:[3,0,0],rep:1,f:2,par:7,sol:["14","23d","adae"]}];
+const N={a:"Avança",e:"Esquerra",d:"Dreta",1:"F1",2:"F2"},$=i=>document.getElementById(i),K="robot-pastisser-v1";
+let P={done:{},lv:0};try{P=Object.assign(P,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
+let cur=P.lv,prog,sel=0,st,gen=null,busy=0,ended=false;
+const parse=s=>(s.match(/[aed12]\d?/g)||[]).reduce((r,x)=>(r.push({o:x[0],n:+x[1]||1}),r),[]);
+const init=l=>{const got=[],need=[];l.m.forEach((r,y)=>[...r].forEach((c,x)=>c=="o"&&need.push(x+","+y)));return{x:l.s[0],y:l.s[1],d:l.s[2],turn:l.s[2],need,got}};
+function* exec(l,p,s){let n=0;const at=()=>(l.m[s.y]||"")[s.x];const won=()=>s.got.length==s.need.length&&at()=="F";
+ function* f(k,depth){if(depth>60)return"fons";for(let i=0;i<p[k].length;i++){const c=p[k][i];for(let r=0;r<c.n;r++){if(++n>900)return"massa";
+  if(c.o=="1"||c.o=="2"){yield{k,i};const z=yield*f(+c.o,depth+1);if(z)return z;continue}
+  if(c.o=="a"){const x=s.x+[1,0,-1,0][s.d],y=s.y+[0,1,0,-1][s.d],t=(l.m[y]||"")[x];if(!t||t=="#"){yield{k,i};return"xoc"}s.x=x;s.y=y;const q=x+","+y;if(t=="o"&&!s.got.includes(q))s.got.push(q)}
+  else{const v=c.o=="d"?1:-1;s.d=(s.d+v+4)%4;s.turn+=v}
+  yield{k,i};if(won())return"bé"}}}
+ return(yield*f(0,0))||"falta"}
+const run=(l,p)=>{const s=init(l),g=exec(l,p,s);let r;do r=g.next();while(!r.done);return r.value};
+window.__test=()=>L.map((l,i)=>{const p=[0,1,2].map(k=>parse(l.sol[k]||""));return[i+1,run(l,p),p.flat().length,l.par]});
+const U=60;
+function drawBoard(){const l=L[cur],w=Math.max(...l.m.map(r=>r.length)),h=l.m.length;let g="";
+l.m.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=="#")return;g+=`<rect x="${x*U+2}" y="${y*U+2}" width="${U-4}" height="${U-4}" rx="10" fill="${(x+y)%2?"#fff7ea":"#ffe3cf"}"/>`;
+if(c=="F")g+=`<g transform="translate(${x*U+8} ${y*U+8})"><rect width="44" height="44" rx="7" fill="#e0244f"/><rect x="6" y="15" width="32" height="22" rx="4" fill="#4b2115"/><path d="M12 34q4-13 10-7q7-9 10 7z" fill="#ffc53a"/><circle cx="12" cy="8" r="3" fill="#fff"/><circle cx="22" cy="8" r="3" fill="#fff"/></g>`;
+if(c=="o"){const k=(x*3+y)%3;g+=`<g data-o="${x},${y}" transform="translate(${x*U+30} ${y*U+31})">${["<path d='M0 17C-20 2-13-12 0-7 13-12 20 2 0 17z' fill='#e0244f'/><path d='M-9-9L0-15 9-9 0-4z' fill='#1d7f69'/>","<ellipse rx='13' ry='16' fill='#fff' stroke='#4b2115' stroke-width='2.5'/><circle cy='3' r='6' fill='#ffc53a'/>","<rect x='-15' y='-12' width='30' height='24' rx='4' fill='#4b2115'/><path d='M-5-12V12M5-12V12M-15 0H15' stroke='#8a4a30' stroke-width='2.5'/>"][k]}</g>`}}));
+$("svg").setAttribute("viewBox",`0 0 ${w*U} ${h*U}`);
+$("svg").innerHTML=g+`<g id="robot"><g transform="translate(30 30)"><rect x="-17" y="-15" width="34" height="30" rx="9" fill="#7fd6bd" stroke="#4b2115" stroke-width="3"/><path d="M-13-15q-9-14 5-12 8-9 16 0 14-2 5 12z" fill="#fff" stroke="#4b2115" stroke-width="2.5" transform="rotate(-90)"/><circle cx="6" cy="-6" r="4" fill="#4b2115"/><circle cx="6" cy="6" r="4" fill="#4b2115"/><path d="M19-6l8 6-8 6z" fill="#e0244f" stroke="#4b2115" stroke-width="2"/></g></g>`;place()}
+function place(){const r=$("robot");r.style.transformOrigin="30px 30px";r.style.transform=`translate(${st.x*U}px,${st.y*U}px) rotate(${st.turn*90}deg)`;document.querySelectorAll("[data-o]").forEach(e=>e.style.display=st.got.includes(e.dataset.o)?"none":"")}
+const total=()=>prog.flat().length;
+function drawProg(h){const l=L[cur];$("progs").innerHTML=["Programa","Recepta F1","Recepta F2"].slice(0,1+(l.f||0)).map((t,k)=>`<div class="box${sel==k?" on":""}" data-k="${k}"><h2><button data-s="${k}">${t}</button><button data-c="${k}">Buida</button></h2><div class="chips">${prog[k].map((c,i)=>`<span class="chip c${c.o}${h&&h.k==k&&h.i==i?" now":""}"><button data-r="${k},${i}">${N[c.o]}${c.n>1?" ×"+c.n:""}</button><button class="x" data-x="${k},${i}" aria-label="Treu ${N[c.o]}">×</button></span>`).join("")||"Tria ordres de dalt"}</div></div>`).join("");
+$("progs").querySelectorAll(".box").forEach(b=>b.onclick=e=>{const t=e.target.closest("button")?.dataset||{};sel=+b.dataset.k;if(t.c)prog[sel]=[];if(t.x){prog[sel].splice(+t.x.split(",")[1],1)}if(t.r&&l.rep){const c=prog[sel][+t.r.split(",")[1]];c.n=c.n%9+1}reset();});
+py();$("stars").textContent=`${total()} ordres (objectiu: ${l.par})`}
+function py(){const l=L[cur],nm={a:"avanca()",e:"gira_esquerra()",d:"gira_dreta()",1:"f1()",2:"f2()"},body=(p,t)=>p.length?p.map(c=>c.n>1?`${t}for i in range(${c.n}):\n${t}    ${nm[c.o]}`:t+nm[c.o]).join("\n"):t+(t?"pass":"# encara no hi ha ordres");
+$("py").textContent=[1,2].slice(0,l.f||0).map(k=>`def f${k}():\n${body(prog[k],"    ")}\n\n`).join("")+body(prog[0],"")}
+function reset(m){clearTimeout(busy);busy=0;gen=null;ended=false;st=init(L[cur]);place();drawProg();$("say").textContent=m||L[cur].t}
+function load(i){cur=P.lv=i;save();const l=L[i];prog=[[],[],[]];sel=0;st=init(l);drawBoard();$("ops").innerHTML=["a","e","d",...["1","2"].slice(0,l.f||0)].map(o=>`<button class="f${o}" data-o="${o}">${N[o]}</button>`).join("");
+$("ops").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(total()>=30)return $("say").textContent="Massa ordres! Prova de repetir-ne alguna.";prog[sel].push({o:b.dataset.o,n:1});reset()});reset();levels()}
+function levels(){$("lv").innerHTML=L.map((_,i)=>`<button data-i="${i}" class="${i==cur?"cur":""}" aria-label="Nivell ${i+1}, ${P.done[i]||0} estrelles">${i+1}<small>${"★".repeat(P.done[i]||0)||"–"}</small></button>`).join("");$("lv").querySelectorAll("button").forEach(b=>b.onclick=()=>load(+b.dataset.i))}
+function tick(){if(!gen){if(!prog[0].length){$("say").textContent="El programa és buit. Afegeix-hi una ordre.";return false}st=init(L[cur]);place();gen=exec(L[cur],prog,st);ended=false}
+const r=gen.next();place();if(!r.done){drawProg(r.value);return true}gen=null;ended=true;busy=0;const v=r.value,l=L[cur];
+if(v=="bé"){const s=total()<=l.par?3:total()<=l.par+3?2:1;P.done[cur]=Math.max(P.done[cur]||0,s);save();levels();$("say").textContent=["Fet! Ho pots fer amb moltes menys ordres?","Molt bé! Prova-ho amb menys ordres.","Perfecte, no es pot demanar més!"][s-1]+(cur<L.length-1?" Següent nivell: "+(cur+2)+".":" Has acabat tot l'obrador.");$("stars").textContent="★".repeat(s)}
+else $("say").textContent={xoc:"Pam! El robot ha xocat. Mira quina ordre està marcada.",falta:st.got.length<st.need.length?"S'ha acabat el programa i falten ingredients.":"Tens els ingredients, però falta arribar al forn.",massa:"El programa no s'acaba mai. Revisa les receptes.",fons:"Una recepta es crida a si mateixa sense parar."}[v];return false}
+$("go").onclick=()=>{if(busy)return;gen=null;const f=()=>{busy=tick()?setTimeout(f,300):0};f()};
+$("step").onclick=()=>{clearTimeout(busy);busy=0;tick()};$("back").onclick=()=>reset();
+load(Math.min(Math.max(cur|0,0),L.length-1))}</script></body></html>
