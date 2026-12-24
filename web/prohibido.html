@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prohibido decirlo</title>
+<meta name="claude:search" content="Juego de equipos para fiestas con un solo móvil. Describe la palabra sin usar las cuatro prohibidas antes de que acabe el tiempo. Tarjetas grandes sobre verde petróleo y rosa. Juego de palabras por turnos.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rammetto+One&amp;family=Outfit:wght@500;700&amp;display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;overflow-x:clip}button,input,select,textarea{font:inherit;border:0}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #ff2fd0;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{background:#00474d;color:#fff;font:500 18px/1.4 Outfit,system-ui,sans-serif}main{max-width:540px;margin:auto;padding:22px 18px 40px}
+h1,.w{font:400 40px/1.08 "Rammetto One","Arial Black",sans-serif;margin:0}button,select,input{background:#fff;color:#002e32;border-radius:12px;min-height:50px;padding:0 14px}
+.go{width:100%;background:#ff8fb8;font-weight:700;font-size:22px;min-height:64px;margin-top:18px}label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
+#card{background:#fff;color:#002e32;border-radius:26px;overflow:hidden;margin:14px 0}#card .w{background:#ff8fb8;padding:28px 18px;text-align:center;font-size:clamp(28px,9vw,42px);overflow-wrap:anywhere}#card p{margin:0;padding:11px;text-align:center;font-size:22px;font-weight:700;border-top:2px solid #d8e6e7}
+.b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.b button{min-height:76px;font-weight:700;padding:4px}.b .ok{background:#a5f06a}.b .no{background:#ff5964;color:#210003}#ck{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.sc{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.sc div{flex:1 1 110px;background:#003338;border-radius:14px;padding:12px}.sc b{display:block;font-size:36px;line-height:1}.sc .me{background:#ff8fb8;color:#002e32}
+</style></head><body>
+<main id="a"></main><script>{
+const C=`Turrón|Navidad,duro,almendra,dulce
+Uvas|doce,campanadas,fruta,vino
+Villancico|canción,Navidad,cantar,pandereta
+Papá Noel|rojo,regalos,barba,trineo
+Suegra|madre,pareja,familia,novia
+Resaca|alcohol,cabeza,fiesta,dolor
+Cuñado|hermana,familia,saber,cena
+Ascensor|subir,bajar,piso,botón
+Semáforo|rojo,verde,coche,cruzar
+Peluquero|pelo,cortar,tijeras,cabeza
+Discoteca|bailar,noche,música,fiesta
+Croqueta|jamón,freír,bechamel,abuela
+Paella|arroz,Valencia,marisco,domingo
+Sushi|japonés,pescado,arroz,palillos
+Despertador|mañana,sonar,dormir,hora
+Wifi|internet,contraseña,conexión,router
+Batería|móvil,cargar,porcentaje,tambor
+Influencer|Instagram,seguidores,fama,fotos
+Selfie|foto,móvil,cara,brazo
+Videojuego|jugar,consola,mando,pantalla
+Fortnite|construir,juego,bailes,disparar
+Taekwondo|patada,cinturón,coreano,arte marcial
+Portero|gol,parar,guantes,edificio
+Penalti|fútbol,gol,once,árbitro
+Karaoke|cantar,micrófono,canción,letra
+Reggaetón|música,perreo,bailar,Bad Bunny
+Guitarra|cuerdas,tocar,música,instrumento
+Tatuaje|piel,aguja,tinta,dibujo
+Gimnasio|pesas,músculo,deporte,entrenar
+Siesta|dormir,tarde,comer,cama
+Sofá|sentarse,salón,tele,cómodo
+Nevera|frío,cocina,comida,abrir
+Microondas|calentar,cocina,comida,pitar
+Fantasma|miedo,sábana,muerto,casa
+Vampiro|sangre,colmillos,noche,Drácula
+Pirata|barco,parche,loro,tesoro
+Astronauta|espacio,Luna,cohete,traje
+Submarino|agua,barco,mar,debajo
+Pirámide|Egipto,triángulo,faraón,tumba
+Sagrada Familia|Barcelona,Gaudí,iglesia,obras
+Torre Eiffel|París,Francia,hierro,alta
+Playa|arena,mar,verano,sol
+Camping|tienda,dormir,saco,naturaleza
+Autobús|transporte,parada,conductor,ruedas
+Atasco|coche,tráfico,parado,carretera
+Multa|policía,pagar,coche,dinero
+Examen|estudiar,nota,profesor,aprobar
+Chuleta|copiar,examen,carne,papel
+Entrevista|trabajo,preguntas,jefe,contratar
+Lunes|semana,domingo,trabajo,día
+Cita|quedar,amor,cena,médico
+Boda|casarse,novia,anillo,iglesia
+Divorcio|separarse,matrimonio,abogado,boda
+Bebé|pequeño,llorar,pañal,nacer
+Dentista|dientes,boca,muela,dolor
+Mosquito|picar,verano,volar,sangre
+Pingüino|frío,animal,polo,blanco
+Pulpo|ocho,patas,mar,gallego
+Jirafa|cuello,alta,África,animal
+Paraguas|lluvia,mojar,abrir,agua
+Aeropuerto|avión,volar,maleta,viaje
+Maleta|viaje,ropa,ruedas,avión
+Supermercado|comprar,comida,carro,Mercadona
+Lotería|dinero,suerte,número,Navidad
+Mudanza|casa,cajas,cambiar,camión
+Contraseña|secreto,entrar,letras,clave
+Spoiler|final,película,serie,contar
+Palomitas|cine,maíz,comer,película
+Zombi|muerto,cerebro,caminar,morder
+Dragón|fuego,volar,alas,castillo`.split("\n").map(l=>{const[w,b]=l.split("|");return[w,b.split(",")]});
+const A=document.getElementById("a"),K="prohibido-v1";let S={teams:["Equipo 1","Equipo 2"],sec:60,rounds:3,used:[]},G,tm;try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}},E=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";"),q=s=>A.querySelector(s);
+const sel=(id,t,v,c,u="")=>`<label>${t}<select id="${id}">${v.map(x=>`<option value="${x}"${x==c?" selected":""}>${x}${u}</option>`).join("")}</select></label>`;
+const score=()=>`<div class="sc">${S.teams.map((t,i)=>`<div class="${i==G.t?"me":""}">${E(t)}<b>${G.p[i]}</b></div>`).join("")}</div>`;
+function menu(){clearInterval(tm);A.innerHTML=`<h1>Prohibido decirlo</h1><p>Uno describe la palabra y su equipo la adivina. Si dice una de las prohibidas, el rival pulsa «Prohibida» y restáis un punto.</p>${S.teams.map((t,i)=>`<label>Equipo ${i+1}<input id="t${i}" maxlength="16" value="${E(t)}"></label>`).join("")}${sel("nt","Cuántos equipos",[2,3,4],S.teams.length)}${sel("sec","Tiempo por turno",[30,45,60,90],S.sec," s")}${sel("rounds","Turnos por equipo",[1,2,3,4,5],S.rounds)}<button class="go" id="go">Empezar</button>`;
+S.teams.forEach((_,i)=>q("#t"+i).onchange=e=>{S.teams[i]=e.target.value.trim()||"Equipo "+(i+1);save()});q("#nt").onchange=e=>{const n=+e.target.value;while(S.teams.length<n)S.teams.push("Equipo "+(S.teams.length+1));S.teams.length=n;save();menu()};q("#sec").onchange=e=>{S.sec=+e.target.value;save()};q("#rounds").onchange=e=>{S.rounds=+e.target.value;save()};
+q("#go").onclick=()=>{G={p:S.teams.map(()=>0),t:0,r:1};ready()}}
+function ready(){A.innerHTML=`<h1>Turno de ${E(S.teams[G.t])}</h1><p>Ronda ${G.r} de ${S.rounds}. Quien describe coge el móvil. Un rival mira por encima del hombro.</p>${score()}<button class="go" id="go">Ver la primera palabra</button>`;q("#go").onclick=turn}
+function draw(){let f=C.filter(c=>!S.used.includes(c[0]));if(!f.length){S.used=[];f=C}const c=f[Math.floor(Math.random()*f.length)];S.used.push(c[0]);save();return c}
+function turn(){const end=Date.now()+S.sec*1000;let pass=3,log=[],c;A.innerHTML=`<div id="ck" role="timer"></div><div id="card"></div><div class="b"><button class="no">Prohibida<br>−1</button><button class="ps"></button><button class="ok">Acertada<br>+1</button></div>`;
+const nx=()=>{c=draw();q("#card").innerHTML=`<div class="w">${c[0]}</div>${c[1].map(x=>`<p>${x}</p>`).join("")}`;q(".ps").innerHTML="Pasar<br>quedan "+pass;q(".ps").disabled=!pass},pt=(n,l)=>{G.p[G.t]+=n;log.push([c[0],l]);nx()};
+q(".ok").onclick=()=>pt(1,"+1");q(".no").onclick=()=>pt(-1,"−1");q(".ps").onclick=()=>{pass--;pt(0,"pasada")};nx();
+const t=()=>{const l=Math.ceil((end-Date.now())/1000);q("#ck").textContent=Math.max(0,l);if(l<=0){clearInterval(tm);navigator.vibrate&&navigator.vibrate(500);done(log)}};t();clearInterval(tm);tm=setInterval(t,200)}
+function done(log){const last=G.t==S.teams.length-1&&G.r==S.rounds;A.innerHTML=`<h1>Tiempo</h1>${score()}<p>${log.map(([w,l])=>`${w}: ${l}`).join("<br>")||"Esta vez, ninguna."}</p><button class="go" id="go">${last?"Ver quién gana":"Siguiente equipo"}</button>`;q("#go").onclick=()=>{if(last)return fin();if(++G.t==S.teams.length){G.t=0;G.r++}ready()}}
+function fin(){const m=Math.max(...G.p),w=S.teams.filter((_,i)=>G.p[i]==m);G.t=-1;A.innerHTML=`<h1>${w.length>1?"Empate: ":"Gana "}${E(w.join(" y "))}</h1>${score()}<button class="go" id="go">Otra partida</button>`;q("#go").onclick=menu}
+menu()}</script>
+</body></html>

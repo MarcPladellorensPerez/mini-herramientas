@@ -27,7 +27,7 @@ python3 extensiones.py ~/Descargas
 
 ## Herramientas web
 
-En `web/` hay seis páginas sueltas. Se abren con el navegador desde `web/index.html`, sin instalar nada ni conexión.
+En `web/` hay quince páginas sueltas. Se abren con el navegador desde `web/index.html`, sin instalar nada ni conexión.
 
 - `impostor.html`: juego de palabras para jugar en grupo con un solo móvil.
 - `dembow.html`: caja de ritmos con acordes y melodía. Exporta MIDI y WAV.
@@ -35,6 +35,15 @@ En `web/` hay seis páginas sueltas. Se abren con el navegador desde `web/index.
 - `guion.html`: mide guiones de vídeos cortos, con teleprompter y subtítulos SRT.
 - `combate.html`: marcador de taekwondo al mejor de tres asaltos.
 - `robot.html`: juego de programación en catalán, con doce niveles.
+- `prohibido.html`: describe la palabra sin usar las prohibidas.
+- `patada.html`: juego de reflejos a golpe de patada.
+- `reaccion.html`: canta técnicas de taekwondo al azar.
+- `pixel.html`: sprites animados con salida a PNG.
+- `efectos.html`: sonidos para juegos en WAV.
+- `texturas.html`: color, normales y altura en PNG.
+- `aula.html`: sorteos, equipos, tiempo y puntos, en catalán.
+- `escandallo.html`: costes, precio de venta y cantidades.
+- `cuentas.html`: gastos entre amigos con los mínimos pagos.
 
 ## Pruebas
 

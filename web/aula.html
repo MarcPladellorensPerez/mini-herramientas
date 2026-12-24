@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eines d'aula</title>
+<meta name="claude:search" content="Eines per a professors en català: triar un alumne a l'atzar sense repetir, fer equips equilibrats, compte enrere gran i punts de classe. Pissarra verda amb targetes de colors. Sorteig i temporitzador d'aula.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&amp;display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;overflow-x:clip}button,input,select,textarea{font:inherit;border:0}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #ff2fd0;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{background:#1f5c46;color:#fff;font:500 18px/1.4 Fredoka,system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:20px 16px 40px}h1{font-size:36px;margin:0;line-height:1.05}h2{font-size:24px;margin:0 0 10px}button,select,textarea{background:#fff;color:#163a2d;border-radius:12px;min-height:48px;padding:0 14px}
+.g{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin-top:16px;align-items:start}section{background:#17483690;border-radius:22px;padding:18px}.big{font-size:clamp(38px,11vw,64px);font-weight:700;text-align:center;line-height:1.05;min-height:130px;display:grid;place-items:center;background:#ffd84d;color:#163a2d;border-radius:18px;padding:12px;overflow-wrap:anywhere}
+.go{background:#ffd84d;font-weight:700;width:100%;margin-top:10px;min-height:56px;font-size:20px}textarea{width:100%;min-height:170px;padding:12px;line-height:1.5}.r{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.r>*{flex:1 1 70px}.t{background:#fff;color:#163a2d;border-radius:14px;padding:12px;margin-top:8px}.t b{display:block}#clk{background:#fff;font-variant-numeric:tabular-nums}#clk.end{background:#ff7a6b}
+.p{display:grid;grid-template-columns:minmax(0,1fr) 48px 44px 48px;align-items:center;gap:6px;padding:4px 0}.p button{padding:0;font-size:24px}.p span{overflow-wrap:anywhere}.p b{text-align:center;font-size:22px}#mins button{padding:0 4px}
+</style></head><body>
+<main><h1>Eines d'aula</h1><div class="g">
+<section><h2>Qui surt?</h2><div class="big" id="who" aria-live="polite">?</div><button class="go" id="pick">Tria algú</button><p id="left"></p><button id="again">Torna a començar el sorteig</button></section>
+<section><h2>Compte enrere</h2><div class="big" id="clk" role="timer">5:00</div><div class="r" id="mins"></div><button class="go" id="run">Comença</button></section>
+<section><h2>Equips</h2><label>Alumnes per equip <select id="sz"><option>2</option><option>3</option><option>4</option><option>5</option></select></label><button class="go" id="mk">Fes equips</button><div id="teams"></div></section>
+<section><h2>Punts</h2><div id="pts"></div><button id="zero">Posa els punts a zero</button></section>
+<section><h2>Llista de classe</h2><textarea id="ls" aria-label="Un nom per línia" spellcheck="false"></textarea><p>Un nom per línia. Es guarda només en aquest navegador.</p></section></div></main>
+<script>{
+const $=i=>document.getElementById(i),K="aula-v1";let S={l:["Alumne 1","Alumne 2","Alumne 3","Alumne 4","Alumne 5","Alumne 6"],out:[],p:{},sz:2,sec:300};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};let ac,sp;const beep=(f,d=.1,w=0)=>{try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}};
+const left=()=>S.l.filter(n=>!S.out.includes(n)),info=()=>{const n=left().length;$("left").textContent=S.l.length?`Falten ${n} de ${S.l.length} per sortir.`:"Afegeix noms a la llista."};
+function pts(){$("pts").replaceChildren(...[...S.l].map(n=>{const d=document.createElement("div");d.className="p";d.innerHTML='<span></span><button>−</button><b></b><button>+</button>';d.children[0].textContent=n;d.children[2].textContent=S.p[n]||0;[[1,-1],[3,1]].forEach(([i,v])=>{d.children[i].setAttribute("aria-label",(v>0?"Suma a ":"Resta a ")+n);d.children[i].onclick=()=>{S.p[n]=Math.max(0,(S.p[n]||0)+v);d.children[2].textContent=S.p[n];save()}});return d}))}
+$("pick").onclick=()=>{if(sp||!S.l.length)return;if(!left().length)S.out=[];const pool=left(),w=pool[Math.floor(Math.random()*pool.length)];let i=0;sp=setInterval(()=>{$("who").textContent=S.l[Math.floor(Math.random()*S.l.length)];beep(500+i*20,.04);if(++i>12){clearInterval(sp);sp=0;$("who").textContent=w;S.out.push(w);beep(900,.3);save();info()}},80)};
+$("again").onclick=()=>{if(sp)return;S.out=[];$("who").textContent="?";save();info()};
+$("mk").onclick=()=>{const m=mix(S.l),n=Math.max(1,Math.round(m.length/S.sz)),t=Array.from({length:n},()=>[]);m.forEach((x,i)=>t[i%n].push(x));$("teams").replaceChildren(...t.map((g,i)=>{const d=document.createElement("div"),b=document.createElement("b");d.className="t";b.textContent="Equip "+(i+1);d.append(b,g.join(", "));return d}))};
+$("sz").value=S.sz;$("sz").onchange=e=>{S.sz=+e.target.value;save()};let run=false,end=0,rem=S.sec*1000,iv;
+const dr=()=>{const l=Math.max(0,run?end-Date.now():rem),s=Math.ceil(l/1000);$("clk").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(run&&l<=0){run=false;clearInterval(iv);rem=S.sec*1000;$("clk").classList.add("end");$("run").textContent="Torna a començar";[0,.3,.6].forEach(w=>beep(880,.25,w))}};
+$("mins").innerHTML=[1,3,5,10,15,20].map(m=>`<button data-m="${m}">${m} min</button>`).join("");$("mins").onclick=e=>{const m=+e.target.dataset.m;if(!m)return;clearInterval(iv);run=false;S.sec=m*60;rem=S.sec*1000;$("clk").classList.remove("end");$("run").textContent="Comença";save();dr()};
+$("run").onclick=()=>{$("clk").classList.remove("end");if(run){rem=end-Date.now();run=false;clearInterval(iv);$("run").textContent="Continua"}else{beep(600,.05);end=Date.now()+rem;run=true;iv=setInterval(dr,200);$("run").textContent="Pausa"}dr()};
+$("zero").onclick=()=>{S.p={};save();pts()};$("ls").value=S.l.join("\n");$("ls").oninput=e=>{S.l=[...new Set(e.target.value.split("\n").map(x=>x.trim()).filter(Boolean))];S.out=S.out.filter(x=>S.l.includes(x));save();info();pts()};info();pts();dr()}</script>
+</body></html>
